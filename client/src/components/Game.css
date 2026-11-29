@@ -309,9 +309,11 @@
   margin: auto;
 }
 .distribution-panel h2 {
-  text-transform: capitalize;
   font-size: clamp(38px, 5vw, 60px);
   margin: 7px 0 25px;
+}
+.distribution-panel h2::first-letter {
+  text-transform: uppercase;
 }
 .distribution-panel h3 {
   font-size: 25px;

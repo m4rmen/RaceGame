@@ -58,7 +58,7 @@ export function FullAllowanceCallout({ recipient }) {
           })}
         </p>
       ))}
-      <strong>{t("This seems personal")}</strong>
+      <strong>{t("Yikes! This seems personal.")}</strong>
     </div>
   );
 }

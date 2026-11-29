@@ -40,11 +40,7 @@ export default function Join() {
       <main className="staging-layout">
         <div>
           <span className="eyebrow">{t("Your place at the track")}</span>
-          <h1 className="page-title">
-            {t("Take your")}
-            <br />
-            {t("place.")}
-          </h1>
+          <h1 className="page-title">{t("What should we call you?")}</h1>
           <p className="page-intro">
             {invitedRoom
               ? t("Enter your name to take your place in the paddock.")
@@ -93,7 +89,7 @@ export default function Join() {
             </p>
           )}
           <button className="club-button" type="submit" disabled={!socket}>
-            {t("Enter the paddock") + " "}
+            {t("Join race") + " "}
             <span aria-hidden="true">→</span>
           </button>
         </form>

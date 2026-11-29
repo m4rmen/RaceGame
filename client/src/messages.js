@@ -31,7 +31,10 @@ export const messages = {
   ],
   "holy...": ["Oh là là…", "Madre mía…"],
   "No drinks assigned": ["Aucune gorgée reçue", "Sin sorbos asignados"],
-  "This seems personal": ["Ça a l’air personnel", "Esto parece personal"],
+  "Yikes! This seems personal.": [
+    "Ouch ! Ça a l’air personnel.",
+    "¡Uy! Esto parece personal.",
+  ],
   "Finish line drinks ceremony": [
     "Cérémonie des gorgées à l’arrivée",
     "Ceremonia de sorbos en la meta",
@@ -129,7 +132,7 @@ export const messages = {
     "Pronto se anunciará el siguiente nombre.",
   ],
   "Your final tally": ["Ton bilan final", "Tu recuento final"],
-  "Your turn in the spotlight": ["C’est ton tour", "Es tu turno"],
+  "You’re up!": ["À toi !", "¡Te toca!"],
   "Now at the rail": ["Au bord de la piste", "Junto a la pista"],
   "Take your wager, then tell the host you're ready.": [
     "Bois ta mise, puis dis à l’hôte que tu es prêt.",
@@ -150,11 +153,14 @@ export const messages = {
     "La célébration est terminée. En attente de la prochaine course.",
     "La celebración terminó. Esperando a que el anfitrión inicie otra carrera.",
   ],
-  "Your distribution is confirmed. Waiting for the rest of the field.": [
-    "Ta répartition est confirmée. En attente des autres joueurs.",
-    "Tu reparto está confirmado. Esperando a los demás jugadores.",
+  "Sips assigned. Waiting for everyone else.": [
+    "Tes gorgées sont réparties. On attend les autres.",
+    "Ya repartiste tus sorbos. Faltan los demás.",
   ],
-  "Choose your recipients": ["Choisis les destinataires", "Elige a quién dar"],
+  "Who gets your sips?": [
+    "À qui tu donnes tes gorgées ?",
+    "¿A quién le das tus sorbos?",
+  ],
   "No other players to give sips to.": [
     "Aucun autre joueur à qui donner des gorgées.",
     "No hay otros jugadores a quienes dar sorbos.",
@@ -163,10 +169,10 @@ export const messages = {
   "Your wager": ["Ton pari", "Tu apuesta"],
   "Loading…": ["Chargement…", "Cargando…"],
   "01 / The betting ring": ["01 / Les paris", "01 / Las apuestas"],
-  "Pick your contenders.": ["Choisis tes favoris.", "Elige a tus favoritos."],
+  "Pick your horses": ["Choisis tes chevaux", "Elige tus caballos"],
   "NO.": ["N°", "N.º"],
   "Bets confirmed": ["Paris confirmés", "Apuestas confirmadas"],
-  "Confirm bets": ["Confirmer les paris", "Confirmar apuestas"],
+  "Lock in bets": ["Confirmer mes paris", "Confirmar mis apuestas"],
   "Auto flip paused because the server disconnected.": [
     "Le tirage automatique est en pause : le serveur s’est déconnecté.",
     "El robo automático está en pausa porque se desconectó el servidor.",
@@ -178,17 +184,13 @@ export const messages = {
   "The announcer’s box": ["La cabine du commentateur", "La cabina del comentarista"],
   "Exit broadcast": ["Quitter la diffusion", "Salir de la presentación"],
   "Broadcast view": ["Mode diffusion", "Modo presentación"],
-  "Now comes the": ["Place à la", "Llega la"],
-  "fun part.": ["fête.", "diversión."],
-  Wagers: ["Les paris", "Apuestas"],
-  "on the line.": ["sont en jeu.", "en juego."],
-  "Time to drink the distributed bets": [
-    "Il est temps de boire les gorgées distribuées.",
-    "Hora de beber los sorbos repartidos.",
+  "Time to drink what you got.": [
+    "On boit les gorgées qu’on a reçues.",
+    "A beber los sorbos que te tocaron.",
   ],
-  "Every rider takes their wager before the gates open.": [
-    "Chaque joueur boit sa mise avant le départ.",
-    "Cada jugador bebe su apuesta antes de la salida.",
+  "First, drink what you bet.": [
+    "D’abord, bois ce que t’as misé.",
+    "Primero, bebe lo que apostaste.",
   ],
   "Distribution status legend": ["Légende de la répartition", "Leyenda del reparto"],
   "Amber · in progress": ["Ambre · en cours", "Ámbar · en curso"],
@@ -201,7 +203,7 @@ export const messages = {
   Status: ["Statut", "Estado"],
   Confirmed: ["Confirmé", "Confirmado"],
   "In progress": ["En cours", "En curso"],
-  "Run another race": ["Relancer une course", "Correr otra carrera"],
+  "Go again": ["On remet ça", "Otra carrera"],
   "Waiting for the winners to distribute their drinks…": [
     "En attente de la répartition des gagnants…",
     "Esperando a que los ganadores repartan sus sorbos…",
@@ -237,16 +239,13 @@ export const messages = {
   ],
   "ROOM CODE": ["CODE DE SALLE", "CÓDIGO DE SALA"],
   "The racing club": ["Le club hippique", "El club hípico"],
-  "A card game with a racing heart": [
-    "Un jeu de cartes qui bat au rythme des courses",
-    "Un juego de cartas con alma de carrera",
-  ],
-  "The thrill of": ["Le frisson de", "La emoción de"],
-  "the finish.": ["l’arrivée.", "la meta."],
-  "Place your wager. Pick your horse. Watch the aces race for the line.": [
-    "Mise sur ton cheval et regarde les as foncer vers l’arrivée.",
-    "Apuesta por tu caballo y mira cómo los ases corren hacia la meta.",
-  ],
+  "Bet sips": ["Mise des gorgées", "Apuesta sorbos"],
+  "on a horse race.": ["sur une course de chevaux.", "en una carrera de caballos."],
+  "The aces are the horses. Pick your favorites and flip cards to see who gets there first.":
+    [
+      "Les as, c’est les chevaux. Choisis tes favoris et retourne les cartes pour voir qui arrive en premier.",
+      "Los ases son los caballos. Elige tus favoritos y voltea cartas para ver quién llega primero.",
+    ],
   "Join a race": ["Rejoindre une course", "Unirse a una carrera"],
   "Host a race": ["Organiser une course", "Organizar una carrera"],
   "FOUR HORSES": ["QUATRE CHEVAUX", "CUATRO CABALLOS"],
@@ -332,8 +331,7 @@ export const messages = {
     "Ta place au bord de la piste",
     "Tu sitio junto a la pista",
   ],
-  "Take your": ["Prends", "Toma"],
-  "place.": ["ta place.", "tu lugar."],
+  "What should we call you?": ["On t’appelle comment ?", "¿Cómo te llamas?"],
   "Enter your name to take your place in the paddock.": [
     "Entre ton nom pour prendre ta place dans le paddock.",
     "Escribe tu nombre para ocupar tu lugar en el paddock.",
@@ -350,7 +348,7 @@ export const messages = {
   ],
   "Your name": ["Ton nom", "Tu nombre"],
   "The name on your racecard": ["Le nom sur ton ticket", "El nombre en tu boleto"],
-  "Enter the paddock": ["Entrer dans le paddock", "Entrar en el paddock"],
+  "Join race": ["Rejoindre la course", "Unirse a la carrera"],
   "Recent draws": ["Dernières cartes", "Últimas cartas"],
   "The field is at the gates.": [
     "Les chevaux sont prêts au départ.",
@@ -363,7 +361,7 @@ export const messages = {
     "El hipódromo · siete largos",
   ],
   "Live track": ["Course en direct", "Carrera en directo"],
-  "And they’re off.": ["Et c’est parti !", "¡Ya salieron!"],
+  "And they’re off!": ["Et c’est parti !", "¡Ya salieron!"],
   "Every drawn suit advances its horse one length.": [
     "Chaque carte fait avancer le cheval de sa couleur d’une longueur.",
     "Cada carta hace avanzar al caballo de su palo un largo.",
@@ -390,11 +388,10 @@ export const messages = {
   ],
   "Your race scorecard": ["Ton bilan de course", "Tu resumen de carrera"],
   "Sips assigned": ["Gorgées attribuées", "Sorbos asignados"],
-  "The field": ["Les joueurs", "Los jugadores"],
-  "assembles.": ["se rassemblent.", "se reúnen."],
-  "You’re in. The host will open betting when everyone has arrived.": [
-    "Tu es inscrit. L’hôte ouvrira les paris quand tout le monde sera là.",
-    "Ya estás dentro. El anfitrión abrirá las apuestas cuando lleguen todos.",
+  "You’re in.": ["T’es dans la course.", "Ya estás dentro."],
+  "The host will open betting when everyone has arrived.": [
+    "L’hôte ouvrira les paris quand tout le monde sera là.",
+    "El anfitrión abrirá las apuestas cuando lleguen todos.",
   ],
   "Awaiting the starter’s call": [
     "En attente du départ",
@@ -415,9 +412,9 @@ export const messages = {
   "{rank} of {suit}": ["{rank} de {suit}", "{rank} de {suit}"],
   "Ace of {suit}": ["As de {suit}", "As de {suit}"],
   "View Ace of {suit}": ["Voir l’as de {suit}", "Ver el as de {suit}"],
-  "{suit} catches a cramp and drops back one length.": [
-    "Le cheval {suit} a une crampe et recule d’une longueur.",
-    "El caballo de {suit} sufre un calambre y retrocede un largo.",
+  "{suit} cramped up. Back one spot.": [
+    "Crampe pour {suit}. Une case en arrière.",
+    "Calambre para {suit}. Una casilla atrás.",
   ],
   "{suit} back one length": [
     "{suit} recule d’une longueur",
@@ -437,11 +434,7 @@ export const messages = {
     "{phase} · Joueur {current} sur {total}",
     "{phase} · Jinete {current} de {total}",
   ],
-  "{suit} wins.": ["{suit} gagne.", "Gana {suit}."],
-  "{suit} takes the crown.": [
-    "{suit} remporte la course.",
-    "{suit} se lleva la corona.",
-  ],
+  "{suit} wins!": ["{suit} gagne !", "¡Gana {suit}!"],
   "Give one less to {name}": [
     "Donner une gorgée de moins à {name}",
     "Dar un sorbo menos a {name}",

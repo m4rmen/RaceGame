@@ -335,8 +335,10 @@
 }
 .section-heading h2 {
   font-size: clamp(32px, 4vw, 54px);
-  text-transform: capitalize;
   margin: 8px 0 18px;
+}
+.section-heading h2::first-letter {
+  text-transform: uppercase;
 }
 .winner-suit {
   font:

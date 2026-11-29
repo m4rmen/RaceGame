@@ -40,7 +40,7 @@ test("the client can change languages across screens and keeps the choice on rel
     unmount();
     render(<App />);
     expect(screen.getByRole("combobox", { name: "Idioma" })).toHaveValue("es");
-    expect(screen.getByRole("button", { name: "Entrar en el paddock" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Unirse a la carrera" })).toBeEnabled();
   } finally {
     localStorage.removeItem("aceRaceLanguage");
   }
@@ -110,7 +110,7 @@ test("a new player can open a room invite and join with only their name", async 
   const nameInput = await screen.findByLabelText("Your name");
   expect(screen.queryByLabelText("Four-digit race code")).not.toBeInTheDocument();
   fireEvent.change(nameInput, { target: { value: "Ada" } });
-  fireEvent.click(screen.getByRole("button", { name: /enter the paddock/i }));
+  fireEvent.click(screen.getByRole("button", { name: "Join race" }));
 
   expect(emit).toHaveBeenCalledWith("joinRoom", "Ada", "3975", expect.any(Function));
   expect(await screen.findByText("Ada")).toBeInTheDocument();
@@ -141,8 +141,8 @@ test("the player sees their chips, backed lane, and ceremony cue", () => {
       document.querySelector(".betting-card--clubs .betting-chip-stack"),
     ).toBeInTheDocument();
     expect(screen.getByText("sip wagered", { exact: false })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Confirm bets" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Confirm bets" }));
+    expect(screen.getByRole("button", { name: "Lock in bets" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Lock in bets" }));
     expect(screen.getByText("Locked in")).toBeInTheDocument();
     expect(document.querySelector(".locked-ticket")).toHaveTextContent("clubs");
 
