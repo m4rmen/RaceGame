@@ -299,23 +299,10 @@ export default function GameHost() {
         <div className="host-page__intro">
           <div>
             <h1 className="page-title">
-              {!revealedWinner && postCeremony ? (
-                <>
-                  {t("Now comes the") + " "}
-                  <em>{t("fun part.")}</em>
-                </>
-              ) : (
-                <>
-                  {t("Wagers") + " "}
-                  <em>{t("on the line.")}</em>
-                </>
-              )}
-            </h1>
-            <p className="page-intro">
               {!revealedWinner && postCeremony
-                ? t("Time to drink the distributed bets")
-                : t("Every rider takes their wager before the gates open.")}
-            </p>
+                ? t("Time to drink what you got.")
+                : t("First, drink what you bet.")}
+            </h1>
           </div>
         </div>
       ) : null}
@@ -340,7 +327,7 @@ export default function GameHost() {
             <div>
               <span className="eyebrow">{t("Official race result")}</span>
               <h2>
-                {t("{suit} takes the crown.", {
+                {t("{suit} wins!", {
                   suit: t(raceResult.winner.replace("_ace", "")),
                 })}
               </h2>
@@ -423,7 +410,7 @@ export default function GameHost() {
           <div className="host-results__footer">
             {postDrinkingDone ? (
               <button className="club-button" onClick={handleReplay}>
-                {t("Run another race") + " "}
+                {t("Go again") + " "}
                 <span aria-hidden="true">↗</span>
               </button>
             ) : (

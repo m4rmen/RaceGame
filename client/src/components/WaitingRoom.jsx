@@ -62,13 +62,9 @@ export default function WaitingRoom() {
       <main className="staging-layout">
         <div>
           <span className="eyebrow">{t("Before the off")}</span>
-          <h1 className="page-title">
-            {t("The field")}
-            <br />
-            {t("assembles.")}
-          </h1>
+          <h1 className="page-title">{t("You’re in.")}</h1>
           <p className="page-intro">
-            {t("You’re in. The host will open betting when everyone has arrived.")}
+            {t("The host will open betting when everyone has arrived.")}
           </p>
           <div className="waiting-signal">
             <span />

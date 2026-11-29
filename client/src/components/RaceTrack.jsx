@@ -49,9 +49,7 @@ function CrampCardSpotlight({ card, sourceCards, sourceIndex }) {
       </div>
       <div className="cramp-reveal__caption">
         <h2>{cardName(card, t)}</h2>
-        <p>
-          {t("{suit} catches a cramp and drops back one length.", { suit: t(suit) })}
-        </p>
+        <p>{t("{suit} cramped up. Back one spot.", { suit: t(suit) })}</p>
       </div>
     </div>,
     document.body,
@@ -146,7 +144,7 @@ export default function RaceTrack({
       </div>
       <div className="race-track__heading">
         <div>
-          <h2>{t("And they’re off.")}</h2>
+          <h2>{t("And they’re off!")}</h2>
           <p>{t("Every drawn suit advances its horse one length.")}</p>
         </div>
         {lastCard && hostView && recentDraws?.length ? (

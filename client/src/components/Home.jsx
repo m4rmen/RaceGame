@@ -25,14 +25,15 @@ export default function Home() {
       <ClubHeader label={t("The racing club")} />
       <main className="home-hero">
         <div className="home-hero__copy">
-          <span className="eyebrow">{t("A card game with a racing heart")}</span>
           <h1>
-            {t("The thrill of")}
+            {t("Ready to bet")}
             <br />
-            <em>{t("the finish.")}</em>
+            <em>{t("on a horse race?")}</em>
           </h1>
           <p>
-            {t("Place your wager. Pick your horse. Watch the aces race for the line.")}
+            {t(
+              "The aces are the horses. Pick your favorites and flip cards to see who gets there first.",
+            )}
           </p>
           <div className="home-hero__actions">
             <button className="club-button" onClick={() => navigate("/join")}>

@@ -336,7 +336,7 @@ export default function Game() {
           </span>
           <div className="player-ceremony__spotlight" key={ceremonyPlayer?.socketId}>
             <span>
-              {isMyTurn ? t("Your turn in the spotlight") : t("Now at the rail")}{" "}
+              {isMyTurn ? t("You’re up!") : t("Now at the rail")}{" "}
               <PlayerBib number={ceremonyPlayer?.bib} />
             </span>
             <h2>{ceremonyPlayer?.username}</h2>
@@ -363,7 +363,7 @@ export default function Game() {
         <section className="distribution-panel club-panel">
           <span className="eyebrow">{t("Official race result")}</span>
           <h2>
-            {t("{suit} wins.", { suit: t(raceResult.winner.replace("_ace", "")) })}
+            {t("{suit} wins!", { suit: t(raceResult.winner.replace("_ace", "")) })}
           </h2>
           {postDrinkingDone && (
             <RacePoster
@@ -389,9 +389,7 @@ export default function Game() {
                   ? t(
                       "The celebration is complete. Waiting for the host to start another race.",
                     )
-                  : t(
-                      "Your distribution is confirmed. Waiting for the rest of the field.",
-                    )}
+                  : t("Sips assigned. Waiting for everyone else.")}
               </div>
             ) : (
               <>
@@ -408,7 +406,7 @@ export default function Game() {
                   />
                 )}
                 {recipients.length ? (
-                  <h3>{t("Choose your recipients")}</h3>
+                  <h3>{t("Who gets your sips?")}</h3>
                 ) : (
                   <p>{t("No other players to give sips to.")}</p>
                 )}
@@ -499,7 +497,7 @@ export default function Game() {
           {isReplay && <ReplayDeal />}
           <div className="player-page__section-title">
             <span className="eyebrow">{t("01 / The betting ring")}</span>
-            <h2>{t("Pick your contenders.")}</h2>
+            <h2>{t("Pick your horses")}</h2>
           </div>
           <div className="betting-card-container">
             {suits.map(({ name, symbol }, index) => {
@@ -595,7 +593,7 @@ export default function Game() {
               }}
             >
               {" "}
-              {betConfirmed ? t("Bets confirmed") : t("Confirm bets")}{" "}
+              {betConfirmed ? t("Bets confirmed") : t("Lock in bets")}{" "}
               <span aria-hidden="true">→</span>
             </button>
           </div>
