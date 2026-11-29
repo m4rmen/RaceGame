@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage, localizeError } from "../LanguageContext";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSocket } from "../SocketContext";
 import ClubHeader from "./ClubHeader";
 import RaceTrack from "./RaceTrack";
 import { AnimatedTally, ReplayDeal, ToastSources, TurnSpotlight } from "./RaceExtras";
+import { FinishReplay, FlyingEffect, RacePoster, measureFlight } from "./RaceEffects";
 import { FullAllowanceCallout, wagerDetails, wagerTier } from "./DrinkingCeremony";
 import { DistributionMeter, PlayerBib, PlayerScorecard, RaceToolbar } from "./RaceUi";
 import "./Game.css";
@@ -28,6 +29,7 @@ export default function Game() {
   const [isGameStarted, setIsGameStarted] = useState(false);
   const [cardGrid, setCardGrid] = useState([]);
   const [lastCard, setLastCard] = useState(null);
+  const [recentDraws, setRecentDraws] = useState([]);
   const [raceResult, setRaceResult] = useState(null);
   const [revealedWinner, setRevealedWinner] = useState(null);
   const [crampCard, setCrampCard] = useState(null);
@@ -37,6 +39,8 @@ export default function Game() {
   const [postCeremony, setPostCeremony] = useState(null);
   const [postDrinkingDone, setPostDrinkingDone] = useState(false);
   const [distribution, setDistribution] = useState({});
+  const [payoutFlight, setPayoutFlight] = useState(null);
+  const payoutMeter = useRef(null);
   const [distributionError, setDistributionError] = useState("");
   const [isReplay, setIsReplay] = useState(false);
   const [chipLaunch, setChipLaunch] = useState(null);
@@ -64,6 +68,8 @@ export default function Game() {
       setCardGrid(state.grid);
       setCrampCard(null);
       setLastCard(state.lastCard);
+      setRecentDraws(state.recentDraws ?? []);
+      setPayoutFlight(null);
       setCeremony(state.ceremony);
       setPostCeremony(state.postCeremony);
       setPostDrinkingDone(state.phase === "complete");
@@ -113,6 +119,8 @@ export default function Game() {
       setIsGameStarted(false);
       setCardGrid(grid);
       setLastCard(null);
+      setRecentDraws([]);
+      setPayoutFlight(null);
       setCrampCard(null);
       setRaceResult(null);
       setRevealedWinner(null);
@@ -131,7 +139,11 @@ export default function Game() {
       setPostDrinkingDone(true);
     };
     socket.on("postDrinkingComplete", onPostComplete);
-    socket.on("cardFlipped", setLastCard);
+    const onDraw = (card, history) => {
+      setLastCard(card);
+      setRecentDraws((previous) => history ?? [card, ...previous].slice(0, 3));
+    };
+    socket.on("cardFlipped", onDraw);
     const onGrid = (grid, revealedCrampCard = null) => {
       setCardGrid(grid);
       setCrampCard(revealedCrampCard);
@@ -164,7 +176,7 @@ export default function Game() {
       socket.off("drinkingCeremony", setCeremony);
       socket.off("postDrinkingCeremony", setPostCeremony);
       socket.off("postDrinkingComplete", onPostComplete);
-      socket.off("cardFlipped", setLastCard);
+      socket.off("cardFlipped", onDraw);
       socket.off("updateGrid", onGrid);
       socket.off("gameWon", onWon);
       socket.off("distributionUpdate", setRaceResult);
@@ -199,9 +211,16 @@ export default function Game() {
     ? (resultForCurrentPlayer?.drinkAllowance ?? 0)
     : 0;
   const remainingDrinks = assignmentTotal - distributedTotal;
-  const changeDistribution = (recipientId, change) => {
+  const changeDistribution = (recipientId, change, counter) => {
     const currentAmount = distribution[recipientId] || 0;
     if (change > 0 && remainingDrinks <= 0) return;
+    if (change > 0) {
+      const path = measureFlight(payoutMeter.current, counter);
+      setPayoutFlight((previous) => ({
+        path,
+        sequence: (previous?.sequence ?? 0) + 1,
+      }));
+    }
     const next = {
       ...distribution,
       [recipientId]: Math.max(0, currentAmount + change),
@@ -346,6 +365,16 @@ export default function Game() {
           <h2>
             {t("{suit} wins.", { suit: t(raceResult.winner.replace("_ace", "")) })}
           </h2>
+          {postDrinkingDone && (
+            <RacePoster
+              result={raceResult}
+              round={(roundHistory.at(-1)?.number ?? 0) + 1}
+            />
+          )}
+          <FinishReplay
+            winner={raceResult.winner}
+            replay={raceResult.highlights?.replay}
+          />
           {resultForCurrentPlayer && (
             <PlayerScorecard player={resultForCurrentPlayer} />
           )}
@@ -369,7 +398,15 @@ export default function Game() {
                 <DistributionMeter
                   assigned={distributedTotal}
                   total={assignmentTotal}
+                  remainingRef={payoutMeter}
                 />
+                {payoutFlight && (
+                  <FlyingEffect
+                    key={payoutFlight.sequence}
+                    path={payoutFlight.path}
+                    variant="payout"
+                  />
+                )}
                 {recipients.length ? (
                   <h3>{t("Choose your recipients")}</h3>
                 ) : (
@@ -397,7 +434,13 @@ export default function Game() {
                             name: player.username,
                           })}
                           disabled={remainingDrinks <= 0}
-                          onClick={() => changeDistribution(player.socketId, 1)}
+                          onClick={(event) =>
+                            changeDistribution(
+                              player.socketId,
+                              1,
+                              event.currentTarget.previousElementSibling,
+                            )
+                          }
                         >
                           +
                         </button>
@@ -440,6 +483,7 @@ export default function Game() {
           <RaceTrack
             grid={cardGrid}
             lastCard={lastCard}
+            recentDraws={recentDraws}
             started={isGameStarted}
             picks={suits
               .filter(({ name }) => currentPlayer?.bet[name] > 0)
@@ -519,22 +563,29 @@ export default function Game() {
             })}
           </div>
           <div className="betting-footer club-panel">
-            <details className="bet-slip">
-              <summary>
-                <strong>{wagerTotal}</strong>{" "}
-                {wagerTotal === 1 ? t("sip wagered") : t("sips wagered")}
-              </summary>
-              <dl className="bet-slip__breakdown">
-                {suits.map(({ name, symbol }) => (
-                  <div key={name}>
-                    <dt>
-                      {symbol} {t(name)}
-                    </dt>
-                    <dd>{currentPlayer?.bet[name] ?? 0}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
+            {betConfirmed ? (
+              <div className="locked-ticket">
+                <strong>{t("Locked in")}</strong>
+                <span>{wagerDetails(currentPlayer?.bet ?? {}, t)}</span>
+              </div>
+            ) : (
+              <details className="bet-slip">
+                <summary>
+                  <strong>{wagerTotal}</strong>{" "}
+                  {wagerTotal === 1 ? t("sip wagered") : t("sips wagered")}
+                </summary>
+                <dl className="bet-slip__breakdown">
+                  {suits.map(({ name, symbol }) => (
+                    <div key={name}>
+                      <dt>
+                        {symbol} {t(name)}
+                      </dt>
+                      <dd>{currentPlayer?.bet[name] ?? 0}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
             <button
               className="club-button"
               disabled={betConfirmed || !currentPlayer}

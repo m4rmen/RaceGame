@@ -108,13 +108,13 @@ export function PlayerScorecard({ player }) {
   );
 }
 
-export function DistributionMeter({ assigned, total }) {
+export function DistributionMeter({ assigned, total, remainingRef }) {
   const { t } = useLanguage();
   return (
     <div className="distribution-meter">
       <div>
         <strong>{t("{assigned} of {total} assigned", { assigned, total })}</strong>
-        <span>{t("{count} left", { count: total - assigned })}</span>
+        <span ref={remainingRef}>{t("{count} left", { count: total - assigned })}</span>
       </div>
       {total > 0 && (
         <div

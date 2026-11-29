@@ -1,4 +1,20 @@
 export const messages = {
+  "{suit} on a tear!": ["{suit} en pleine lancée !", "¡Racha de {suit}!"],
+  "Final furlong": ["Dernière ligne droite", "Recta final"],
+  "Final two moves": ["Les deux derniers mouvements", "Los dos últimos movimientos"],
+  "Watch again": ["Revoir", "Volver a ver"],
+  "Race No. {round}": ["Course nº {round}", "Carrera n.º {round}"],
+  "Won after one cramp": ["Victoire après une crampe", "Victoria tras un calambre"],
+  "Won after {count} cramps": [
+    "Victoire après {count} crampes",
+    "Victoria tras {count} calambres",
+  ],
+  "Won in a photo finish": [
+    "Victoire à la photo-finish",
+    "Victoria por foto de llegada",
+  ],
+  "First across the line": ["Premier sur la ligne", "Primero en cruzar la meta"],
+  "Locked in": ["Paris scellés", "Apuesta sellada"],
   "THE RACING CLUB": ["LE CLUB HIPPIQUE", "EL CLUB HÍPICO"],
   ROOM: ["SALLE", "SALA"],
   Language: ["Langue", "Idioma"],

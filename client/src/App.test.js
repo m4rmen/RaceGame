@@ -142,6 +142,9 @@ test("the player sees their chips, backed lane, and ceremony cue", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("sip wagered", { exact: false })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Confirm bets" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm bets" }));
+    expect(screen.getByText("Locked in")).toBeInTheDocument();
+    expect(document.querySelector(".locked-ticket")).toHaveTextContent("clubs");
 
     const players = [bea, ada];
     act(() => listeners.get("drinkingCeremony")({ players, currentIndex: 0 }));
@@ -191,22 +194,53 @@ test("the host gets live race calls, a close finish, and a fresh deck on replay"
     nearFinish[1] = ["clubs_ace", "diamonds_ace"];
     nearFinish[7] = ["", "", "hearts_ace", "spades_ace"];
     act(() => {
-      listeners.get("cardFlipped")("clubs_2", ["clubs_2", "diamonds_2", "clubs_3"]);
+      listeners.get("cardFlipped")("clubs_2", ["clubs_2", "clubs_4", "clubs_3"]);
       listeners.get("updateGrid")(nearFinish);
     });
     expect(screen.getByText(/one length from the finish/)).toBeInTheDocument();
     expect(document.querySelectorAll(".draw-fan img")).toHaveLength(3);
+    expect(screen.getByText("clubs on a tear!")).toBeInTheDocument();
+    expect(screen.getByText("Final furlong")).toBeInTheDocument();
+    expect(document.querySelectorAll(".race-lane--leader")).toHaveLength(2);
+    expect(document.querySelector(".hoofbeat-trail")).toBeInTheDocument();
 
     const finished = [...nearFinish];
     finished[0] = ["clubs_ace"];
     finished[1] = ["", "diamonds_ace"];
     act(() => {
       listeners.get("updateGrid")(finished);
-      listeners.get("gameWon")({ winner: "clubs_ace", players: [] });
+      listeners.get("gameWon")({
+        winner: "clubs_ace",
+        players: [],
+        highlights: {
+          cramps: 1,
+          photoFinish: true,
+          replay: {
+            length: 7,
+            contenders: ["clubs", "diamonds"],
+            frames: [
+              { clubs: 5, diamonds: 6 },
+              { clubs: 6, diamonds: 6 },
+              { clubs: 7, diamonds: 6 },
+            ],
+          },
+        },
+      });
     });
     expect(screen.getByText("Photo finish")).toBeInTheDocument();
+    expect(document.querySelector(".finish-ribbon")).toBeInTheDocument();
+    expect(document.querySelectorAll(".winner-confetti i")).toHaveLength(16);
     act(() => jest.advanceTimersByTime(4100));
     expect(screen.getByText("Official race result")).toBeInTheDocument();
+    const replay = within(screen.getByRole("region", { name: "Final two moves" }));
+    expect(replay.getByText("diamonds")).toBeInTheDocument();
+    const runner = document.querySelector(".finish-replay__runner");
+    fireEvent.click(replay.getByRole("button", { name: "Watch again" }));
+    expect(runner).not.toBeInTheDocument();
+    expect(screen.queryByText("Won after one cramp")).not.toBeInTheDocument();
+    act(() => listeners.get("postDrinkingComplete")());
+    expect(screen.getByText("Race No. 1")).toBeInTheDocument();
+    expect(screen.getByText("Won after one cramp")).toBeInTheDocument();
     act(() =>
       listeners.get("newGame")({
         players: [],
@@ -219,6 +253,51 @@ test("the host gets live race calls, a close finish, and a fresh deck on replay"
     expect(screen.getByText("Round history (1)")).toBeInTheDocument();
     expect(screen.getByText("Round 1 · clubs wins")).toBeInTheDocument();
   } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("assigning a sip launches a token and still sends the live payout", () => {
+  jest.useFakeTimers();
+  const bounds = jest.spyOn(HTMLElement.prototype, "getBoundingClientRect");
+  bounds.mockImplementation(function () {
+    const top = this.closest(".distribution-meter") ? 100 : 240;
+    return { top, left: 20, height: 24, width: 40 };
+  });
+  try {
+    window.history.replaceState(null, "", "/game/3975");
+    const listeners = new Map();
+    const emit = jest.fn();
+    useSocket.mockReturnValue({
+      auth: { sessionId: "ada" },
+      connected: false,
+      emit,
+      on: (event, listener) => listeners.set(event, listener),
+      off: (event) => listeners.delete(event),
+    });
+    render(<App />);
+    act(() => listeners.get("startGame")({ grid: [] }));
+    act(() =>
+      listeners.get("gameWon")({
+        winner: "clubs_ace",
+        players: [
+          { socketId: "ada", username: "Ada", drinkAllowance: 2 },
+          { socketId: "bea", username: "Bea", drinkAllowance: 0 },
+        ],
+      }),
+    );
+    act(() => jest.advanceTimersByTime(3400));
+    const give = screen.getByRole("button", { name: "Give one more to Bea" });
+    fireEvent.click(give);
+    const token = document.querySelector(".race-flight--payout");
+    expect(token.style.getPropertyValue("--flight-y")).toBe("140px");
+    expect(emit).toHaveBeenCalledWith("updateDistribution", "3975", { bea: 1 });
+    fireEvent.click(give);
+    expect(token).not.toBeInTheDocument();
+    expect(give).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Confirm distribution" })).toBeEnabled();
+  } finally {
+    bounds.mockRestore();
     jest.useRealTimers();
   }
 });

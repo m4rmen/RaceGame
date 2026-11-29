@@ -133,6 +133,7 @@ function getEndGameState(game) {
   }));
   return {
     winner: game.winner,
+    highlights: game.finishHighlights(),
     players,
     allDistributed: players.every((player) => player.distributionConfirmed),
   };

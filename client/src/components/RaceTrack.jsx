@@ -3,12 +3,12 @@ import { LanguageSelect, useLanguage, cardName } from "../LanguageContext";
 import { createPortal } from "react-dom";
 import WinnerReveal from "./WinnerReveal";
 import { DrawFan, RaceCall } from "./RaceExtras";
+import { CrampShockwave, HoofbeatTrail, StreakBanner, suitMarks } from "./RaceEffects";
 import "./RaceTrack.css";
 
 const horses = ["clubs", "diamonds", "hearts", "spades"];
 const CRAMP_REVEAL_MS = 2050;
 const SETBACK_MS = 950;
-const symbols = { clubs: "♣", diamonds: "♦", hearts: "♥", spades: "♠" };
 
 function CrampCardSpotlight({ card, sourceCards, sourceIndex }) {
   const { t } = useLanguage();
@@ -64,6 +64,7 @@ export default function RaceTrack({
   recentDraws,
   started = false,
   picks = [],
+  hostView = false,
   winner,
   crampCard,
   onCrampCardEnd,
@@ -74,6 +75,7 @@ export default function RaceTrack({
   const drawnSuit = lastCard?.split("_")[0];
   const [retreatingCard, setRetreatingCard] = useState(null);
   const sourceCards = useRef([]);
+  const rails = useRef({});
   const aceDialog = useRef(null);
   const [inspectedSuit, setInspectedSuit] = useState(null);
   const setbackSuit = crampCard?.split("_")[0];
@@ -87,9 +89,11 @@ export default function RaceTrack({
     const row = grid.findIndex((cells) => cells[column] === `${suit}_ace`);
     return { suit, progress: row < 0 ? 0 : totalSteps - row };
   });
-  const lead = Math.max(...field.map(({ progress }) => progress));
+  const visibleProgress = ({ suit, progress }) =>
+    progress + (showCrampCard && setbackSuit === suit ? 1 : 0);
+  const lead = Math.max(...field.map(visibleProgress));
   const leaders = lead
-    ? field.filter(({ progress }) => progress === lead).map(({ suit }) => suit)
+    ? field.filter((horse) => visibleProgress(horse) === lead).map(({ suit }) => suit)
     : [];
   const photoFinish = Boolean(
     winner &&
@@ -100,6 +104,14 @@ export default function RaceTrack({
     ),
   );
   const showGates = started && !lastCard;
+  const finalFurlong = started && totalSteps > 1 && lead >= totalSteps - 1;
+  const streakSuit =
+    started &&
+    drawnSuit &&
+    recentDraws?.length >= 3 &&
+    recentDraws.slice(0, 3).every((card) => card.startsWith(drawnSuit + "_"))
+      ? drawnSuit
+      : null;
 
   useLayoutEffect(() => {
     if ((crampCard || winner) && aceDialog.current.open) aceDialog.current.close();
@@ -121,12 +133,15 @@ export default function RaceTrack({
     };
   }, [crampCard, onCrampCardEnd]);
   return (
-    <section className="race-track" aria-label={t("Live race positions")}>
+    <section
+      className={`race-track${finalFurlong ? " race-track--final-furlong" : ""}`}
+      aria-label={t("Live race positions")}
+    >
       <div className="race-track__topline">
         <span className="eyebrow">{t("The racecourse · seven furlongs")}</span>
         <span className="race-track__live">
           <span />
-          {" " + t("Live track")}
+          {" " + t(finalFurlong ? "Final furlong" : "Live track")}
         </span>
       </div>
       <div className="race-track__heading">
@@ -134,7 +149,7 @@ export default function RaceTrack({
           <h2>{t("And they’re off.")}</h2>
           <p>{t("Every drawn suit advances its horse one length.")}</p>
         </div>
-        {lastCard && recentDraws?.length ? (
+        {lastCard && hostView && recentDraws?.length ? (
           <DrawFan cards={recentDraws} />
         ) : (
           lastCard && (
@@ -149,7 +164,7 @@ export default function RaceTrack({
           )
         )}
       </div>
-      {started && recentDraws && (
+      {started && hostView && (
         <RaceCall
           leaders={leaders}
           nearFinish={lead === totalSteps - 1}
@@ -157,18 +172,25 @@ export default function RaceTrack({
           paused={showCrampCard}
         />
       )}
+      {streakSuit && <StreakBanner key={streakSuit} suit={streakSuit} />}
       <div className="race-track__course">
         <div className="race-track__scale">
           <span>{t("START")}</span>
           <span>{t("THE COURSE")}</span>
           <span>{t("FINISH")}</span>
         </div>
-        {field.map(({ suit, progress: settledProgress }) => {
+        {field.map((horse) => {
+          const { suit } = horse;
           const setback = setbackSuit === suit;
-          const progress = settledProgress + (showCrampCard && setback ? 1 : 0);
+          const progress = visibleProgress(horse);
           const fraction = progress / totalSteps;
+          const isLeader = started && leaders.includes(suit);
+          const wins = winner === `${suit}_ace` && !crampCard;
           return (
-            <div className={`race-lane race-lane--${suit}`} key={suit}>
+            <div
+              className={`race-lane race-lane--${suit}${isLeader ? " race-lane--leader" : ""}`}
+              key={suit}
+            >
               <button
                 type="button"
                 className="race-lane__name race-lane__inspect"
@@ -178,7 +200,7 @@ export default function RaceTrack({
                   aceDialog.current.showModal();
                 }}
               >
-                <span className="race-lane__symbol">{symbols[suit]}</span>
+                <span className="race-lane__symbol">{suitMarks[suit]}</span>
                 <span>{t(suit)}</span>
                 {picks.includes(suit) && (
                   <small className="race-lane__pick">{t("Your pick")}</small>
@@ -186,12 +208,21 @@ export default function RaceTrack({
               </button>
               <div
                 className="race-lane__rail"
+                ref={(node) => {
+                  rails.current[suit] = node;
+                }}
                 style={{
                   "--race-progress": fraction,
                   "--finish-stretch": `${Math.min(2 / totalSteps, 1) * 100}%`,
                 }}
               >
                 <span className="race-lane__finish-stretch" aria-hidden="true" />
+                {wins && (
+                  <span className="finish-ribbon" aria-hidden="true">
+                    <i />
+                    <i />
+                  </span>
+                )}
                 {drawnSuit === suit && (
                   <span
                     className="race-lane__flash"
@@ -209,6 +240,7 @@ export default function RaceTrack({
                   className={`race-lane__runner${setback && isRetreating ? " is-retreating" : ""}`}
                   style={{ left: `${fraction * 100}%` }}
                 >
+                  {started && drawnSuit === suit && <HoofbeatTrail key={lastCard} />}
                   <img src={`/Images/${suit}_ace.png`} alt="" />
                   {setback && isRetreating && (
                     <span
@@ -319,6 +351,18 @@ export default function RaceTrack({
           winner={winner}
           photoFinish={photoFinish}
           onComplete={onWinnerRevealEnd}
+        />
+      )}
+      {isRetreating && (
+        <CrampShockwave
+          key={crampCard}
+          sourceCards={sourceCards}
+          sourceIndex={crampCards.indexOf(crampCard)}
+          rails={rails}
+          suit={setbackSuit}
+          fraction={
+            field.find(({ suit }) => suit === setbackSuit)?.progress / totalSteps || 0
+          }
         />
       )}
     </section>

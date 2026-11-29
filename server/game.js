@@ -72,6 +72,7 @@ class Game {
   winner = null;
   lastCard = null;
   recentDraws = [];
+  finishFrames = [];
   nextBib = 1;
   roundHistory = [];
   sockets = {};
@@ -173,7 +174,40 @@ class Game {
     return [currentRow, currentRowIndex, columnIndex, ace];
   }
 
+  raceProgress() {
+    const finish = this.grid.length - 1;
+    return Object.fromEntries(
+      this.suits.map((suit) => {
+        const row = this.grid.findIndex((cells) => cells.includes(suit + "_ace"));
+        return [suit, row < 0 ? 0 : finish - row];
+      }),
+    );
+  }
+
+  finishHighlights() {
+    const suit = this.winner?.split("_")[0];
+    const length = this.grid.length - 1;
+    const progress = this.raceProgress();
+    const contenders = this.suits.filter(
+      (entry) => entry === suit || progress[entry] === length - 1,
+    );
+    const photoFinish = progress[suit] === length && contenders.length > 1;
+    const cramps = this.grid.filter((row) => row[4]?.startsWith(suit + "_")).length;
+    return {
+      cramps,
+      photoFinish,
+      replay:
+        photoFinish && this.finishFrames?.length === 3
+          ? { length, contenders, frames: this.finishFrames }
+          : null,
+    };
+  }
+
   moveAce(card) {
+    // Three positions are enough to replay the last two moves after a reconnect.
+    const frames = this.finishFrames?.length
+      ? this.finishFrames
+      : [this.raceProgress()];
     let currentRow = null;
     let currentRowIndex = null;
     let columnIndex = null;
@@ -201,6 +235,7 @@ class Game {
       newGrid[currentRowIndex][columnIndex] = "";
     }
     this.grid = newGrid;
+    this.finishFrames = [...frames.slice(-2), this.raceProgress()];
 
     this.updatePositions();
   }

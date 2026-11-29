@@ -131,17 +131,34 @@ test("a host and player can resume a shared room after reconnecting", async () =
     assert.deepEqual((await gameStore.get(roomId)).deck, ["hearts_3"]);
 
     await gameStore.update(roomId, (game) => {
-      game.phase = "finished";
-      game.gameWon = true;
-      game.winner = "clubs_ace";
+      game.crampCardRevealUntil = 0;
+      for (let move = 0; move < 5; move++) game.moveAce("diamonds_3");
+      for (let move = 0; move < 6; move++) game.moveAce("clubs_3");
+      game.deck = ["clubs_4"];
       game.addPlayer("Bea", absentId);
-      game.players.at(-1).distributionConfirmed = true;
       return { changed: true };
     });
+    const liveResult = new Promise((resolve) => resumedPlayer.once("gameWon", resolve));
+    assert.deepEqual(await resumedHost.timeout(2000).emitWithAck("flipCard", roomId), {
+      success: true,
+    });
+    const { highlights } = await liveResult;
+    assert.equal(highlights.cramps, 1);
+    assert.equal(highlights.photoFinish, true);
+    assert.deepEqual(highlights.replay.contenders, ["diamonds", "clubs"]);
+    assert.deepEqual(
+      highlights.replay.frames.map((frame) => frame.clubs),
+      [5, 6, 7],
+    );
+    assert.deepEqual(
+      highlights.replay.frames.map((frame) => frame.diamonds),
+      [6, 6, 6],
+    );
     const finished = await resumedPlayer
       .timeout(2000)
       .emitWithAck("resumeRoom", roomId);
     assert.equal(finished.state.raceResult.players[0].drinkAllowance, 4);
+    assert.deepEqual(finished.state.raceResult.highlights, highlights);
     assert.deepEqual(
       await resumedPlayer
         .timeout(2000)

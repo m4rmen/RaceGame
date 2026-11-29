@@ -5,6 +5,7 @@ import { useSocket } from "../SocketContext";
 import ClubHeader from "./ClubHeader";
 import RaceTrack from "./RaceTrack";
 import { ReplayDeal } from "./RaceExtras";
+import { FinishReplay, PayoutRow, RacePoster } from "./RaceEffects";
 import DrinkingCeremony from "./DrinkingCeremony";
 import { PlayerBib, RaceToolbar } from "./RaceUi";
 import "./GameHost.css";
@@ -352,6 +353,16 @@ export default function GameHost() {
               }
             </span>
           </div>
+          {postDrinkingDone && (
+            <RacePoster
+              result={raceResult}
+              round={(roundHistory.at(-1)?.number ?? 0) + 1}
+            />
+          )}
+          <FinishReplay
+            winner={raceResult.winner}
+            replay={raceResult.highlights?.replay}
+          />
           <div
             className="distribution-legend"
             aria-label={t("Distribution status legend")}
@@ -379,7 +390,8 @@ export default function GameHost() {
               </thead>
               <tbody>
                 {raceResult.players.map((player, index) => (
-                  <tr
+                  <PayoutRow
+                    player={player}
                     className={
                       player.distributionConfirmed
                         ? "distribution-complete"
@@ -403,7 +415,7 @@ export default function GameHost() {
                     <td>
                       {player.distributionConfirmed ? t("Confirmed") : t("In progress")}
                     </td>
-                  </tr>
+                  </PayoutRow>
                 ))}
               </tbody>
             </table>
@@ -554,6 +566,7 @@ export default function GameHost() {
               grid={cardGrid}
               lastCard={lastCard}
               recentDraws={recentDraws}
+              hostView
               started={isGameStarted}
               winner={revealedWinner}
               crampCard={crampCard}

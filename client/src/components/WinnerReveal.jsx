@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { useLanguage } from "../LanguageContext";
+import { WinnerConfetti } from "./RaceEffects";
 import "./WinnerReveal.css";
 
 export default function WinnerReveal({ winner, photoFinish, onComplete }) {
@@ -24,6 +25,7 @@ export default function WinnerReveal({ winner, photoFinish, onComplete }) {
         role="status"
         style={{ "--photo-delay": `${photoDelay}ms` }}
       >
+        <WinnerConfetti />
         <div className="winner-reveal__card" aria-hidden="true">
           <img className="winner-reveal__back" src="/Images/back_of_card.png" alt="" />
           <img className="winner-reveal__face" src={`/Images/${winner}.png`} alt="" />
