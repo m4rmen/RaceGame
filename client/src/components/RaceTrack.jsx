@@ -1,7 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LanguageSelect, useLanguage, cardName } from "../LanguageContext";
 import { createPortal } from "react-dom";
+import { useTrackPreview } from "../TrackPreview";
 import WinnerReveal from "./WinnerReveal";
+import TabletopTrack from "./TabletopTrack";
 import { DrawFan, RaceCall } from "./RaceExtras";
 import { CrampShockwave, HoofbeatTrail, StreakBanner, suitMarks } from "./RaceEffects";
 import "./RaceTrack.css";
@@ -69,6 +71,7 @@ export default function RaceTrack({
   onWinnerRevealEnd,
 }) {
   const { t } = useLanguage();
+  const previewTrack = useTrackPreview();
   const totalSteps = Math.max(grid.length - 1, 1);
   const drawnSuit = lastCard?.split("_")[0];
   const [retreatingCard, setRetreatingCard] = useState(null);
@@ -110,6 +113,35 @@ export default function RaceTrack({
     recentDraws.slice(0, 3).every((card) => card.startsWith(drawnSuit + "_"))
       ? drawnSuit
       : null;
+
+  const inspectAce = (suit) => (
+    <button
+      type="button"
+      className="race-lane__name race-lane__inspect"
+      aria-label={t("View Ace of {suit}", { suit: t(suit) })}
+      onClick={() => {
+        setInspectedSuit(suit);
+        aceDialog.current.showModal();
+      }}
+    >
+      <span className="race-lane__symbol">{suitMarks[suit]}</span>
+      <span>{t(suit)}</span>
+      {picks.includes(suit) && (
+        <small className="race-lane__pick">{t("Your pick")}</small>
+      )}
+    </button>
+  );
+
+  const setbackBadge = (suit) =>
+    isRetreating &&
+    suit === setbackSuit && (
+      <span
+        className="race-lane__setback"
+        aria-label={t("{suit} back one length", { suit: t(suit) })}
+      >
+        −1
+      </span>
+    );
 
   useLayoutEffect(() => {
     if ((crampCard || winner) && aceDialog.current.open) aceDialog.current.close();
@@ -177,91 +209,116 @@ export default function RaceTrack({
           <span>{t("THE COURSE")}</span>
           <span>{t("FINISH")}</span>
         </div>
-        {field.map((horse) => {
-          const { suit } = horse;
-          const setback = setbackSuit === suit;
-          const progress = visibleProgress(horse);
-          const fraction = progress / totalSteps;
-          const isLeader = started && leaders.includes(suit);
-          const wins = winner === `${suit}_ace` && !crampCard;
-          return (
-            <div
-              className={`race-lane race-lane--${suit}${isLeader ? " race-lane--leader" : ""}`}
-              key={suit}
-            >
-              <button
-                type="button"
-                className="race-lane__name race-lane__inspect"
-                aria-label={t("View Ace of {suit}", { suit: t(suit) })}
-                onClick={() => {
-                  setInspectedSuit(suit);
-                  aceDialog.current.showModal();
-                }}
-              >
-                <span className="race-lane__symbol">{suitMarks[suit]}</span>
-                <span>{t(suit)}</span>
-                {picks.includes(suit) && (
-                  <small className="race-lane__pick">{t("Your pick")}</small>
-                )}
-              </button>
-              <div
-                className="race-lane__rail"
-                ref={(node) => {
-                  rails.current[suit] = node;
-                }}
-                style={{
-                  "--race-progress": fraction,
-                  "--finish-stretch": `${Math.min(2 / totalSteps, 1) * 100}%`,
-                }}
-              >
-                <span className="race-lane__finish-stretch" aria-hidden="true" />
-                {wins && (
-                  <span className="finish-ribbon" aria-hidden="true">
-                    <i />
-                    <i />
-                  </span>
-                )}
-                {drawnSuit === suit && (
-                  <span
-                    className="race-lane__flash"
-                    key={lastCard}
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="race-lane__progress" aria-hidden="true" />
-                <div className="race-lane__ticks" aria-hidden="true">
-                  {Array.from({ length: totalSteps + 1 }, (_, index) => (
-                    <i key={index} />
-                  ))}
-                </div>
-                <div
-                  className={`race-lane__runner${setback && isRetreating ? " is-retreating" : ""}`}
-                  style={{ left: `${fraction * 100}%` }}
-                >
-                  {started && drawnSuit === suit && <HoofbeatTrail key={lastCard} />}
-                  <img src={`/Images/${suit}_ace.png`} alt="" />
-                  {setback && isRetreating && (
-                    <span
-                      className="race-lane__setback"
-                      aria-label={t("{suit} back one length", { suit: t(suit) })}
+        <TabletopTrack
+          enabled={previewTrack && started}
+          standings={Object.fromEntries(
+            field.map((horse) => [horse.suit, visibleProgress(horse)]),
+          )}
+          totalSteps={totalSteps}
+          leaders={leaders}
+          finalFurlong={finalFurlong}
+          setbackSuit={isRetreating ? setbackSuit : undefined}
+          winner={winner}
+        >
+          {(tabletopReady) =>
+            tabletopReady ? (
+              <div className="tabletop-scorecard">
+                {field.map((horse) => {
+                  const { suit } = horse;
+                  return (
+                    <div
+                      className={`tabletop-scorecard__lane race-lane--${suit}${leaders.includes(suit) ? " tabletop-scorecard__lane--leader" : ""}`}
+                      ref={(node) => {
+                        rails.current[suit] = node;
+                      }}
+                      key={suit}
                     >
-                      −1
-                    </span>
-                  )}
-                </div>
-                {showGates && (
-                  <div className="starting-gate" aria-hidden="true">
-                    <i />
-                    <i />
-                  </div>
-                )}
+                      {inspectAce(suit)}
+                      <span className="tabletop-scorecard__distance">
+                        {visibleProgress(horse)}/{totalSteps}
+                      </span>
+                      {setbackBadge(suit)}
+                    </div>
+                  );
+                })}
               </div>
-              <span className="race-lane__distance">
-                {progress}/{totalSteps}
-              </span>
-            </div>
-          );
-        })}
+            ) : (
+              field.map((horse) => {
+                const { suit } = horse;
+                const setback = setbackSuit === suit;
+                const progress = visibleProgress(horse);
+                const fraction = progress / totalSteps;
+                const isLeader = started && leaders.includes(suit);
+                const wins = winner === `${suit}_ace` && !crampCard;
+                return (
+                  <div
+                    className={`race-lane race-lane--${suit}${isLeader ? " race-lane--leader" : ""}`}
+                    key={suit}
+                  >
+                    {inspectAce(suit)}
+                    <div
+                      className="race-lane__rail"
+                      ref={(node) => {
+                        rails.current[suit] = node;
+                      }}
+                      style={{
+                        "--race-progress": fraction,
+                        "--finish-stretch": `${Math.min(2 / totalSteps, 1) * 100}%`,
+                      }}
+                    >
+                      <span className="race-lane__finish-stretch" aria-hidden="true" />
+                      {wins && (
+                        <span className="finish-ribbon" aria-hidden="true">
+                          <i />
+                          <i />
+                        </span>
+                      )}
+                      {drawnSuit === suit && (
+                        <span
+                          className="race-lane__flash"
+                          key={lastCard}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="race-lane__progress" aria-hidden="true" />
+                      <div className="race-lane__ticks" aria-hidden="true">
+                        {Array.from({ length: totalSteps + 1 }, (_, index) => (
+                          <i key={index} />
+                        ))}
+                      </div>
+                      <div
+                        className={`race-lane__runner${setback && isRetreating ? " is-retreating" : ""}`}
+                        style={{ left: `${fraction * 100}%` }}
+                      >
+                        {started && drawnSuit === suit && (
+                          <HoofbeatTrail key={lastCard} />
+                        )}
+                        <img
+                          src={
+                            previewTrack
+                              ? `/Images/tabletop/${suit}.jpg`
+                              : `/Images/${suit}_ace.png`
+                          }
+                          alt=""
+                        />
+                        {setbackBadge(suit)}
+                      </div>
+                      {showGates && (
+                        <div className="starting-gate" aria-hidden="true">
+                          <i />
+                          <i />
+                        </div>
+                      )}
+                    </div>
+                    <span className="race-lane__distance">
+                      {progress}/{totalSteps}
+                    </span>
+                  </div>
+                );
+              })
+            )
+          }
+        </TabletopTrack>
         <div className="race-track__crampcards" aria-label={t("Track cramp cards")}>
           <span className="race-track__cramp-label">{t("CRAMP CARDS")}</span>
           <div className="race-track__cramp-line">

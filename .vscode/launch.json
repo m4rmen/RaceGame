@@ -28,12 +28,25 @@
       "name": "Open three client tabs",
       "program": "${workspaceFolder}/.vscode/open-client-tabs.cjs",
       "console": "integratedTerminal"
+    },
+    {
+      "type": "pwa-node",
+      "request": "launch",
+      "name": "Open three client tabs (3D preview)",
+      "program": "${workspaceFolder}/.vscode/open-client-tabs.cjs",
+      "args": ["--3d"],
+      "console": "integratedTerminal"
     }
   ],
   "compounds": [
     {
       "name": "Client and Server (3 tabs)",
       "configurations": ["Server", "Client", "Open three client tabs"],
+      "stopAll": true
+    },
+    {
+      "name": "Client and Server (3D preview, 3 tabs)",
+      "configurations": ["Server", "Client", "Open three client tabs (3D preview)"],
       "stopAll": true
     }
   ]

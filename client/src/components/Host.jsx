@@ -3,11 +3,13 @@ import { useLanguage, localizeError } from "../LanguageContext";
 import { useNavigate } from "react-router-dom";
 import { QRCodeCanvas } from "qrcode.react";
 import { useSocket } from "../SocketContext";
+import { useTrackPreview } from "../TrackPreview";
 import ClubHeader from "./ClubHeader";
 import { PlayerBib, RaceToolbar } from "./RaceUi";
 import "./Host.css";
 
 export default function Host() {
+  const previewTrack = useTrackPreview();
   const { t } = useLanguage();
   const socket = useSocket();
   const navigate = useNavigate();
@@ -86,7 +88,10 @@ export default function Host() {
     };
   }, [socket, navigate, retry]);
   const inviteUrl = code
-    ? new URL(`/waitingroom/${code}`, window.location.origin).href
+    ? new URL(
+        `/waitingroom/${code}${previewTrack ? "?track=3d" : ""}`,
+        window.location.origin,
+      ).href
     : "";
   const copyInvite = async () => {
     try {

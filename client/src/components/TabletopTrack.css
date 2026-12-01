@@ -1,0 +1,150 @@
+.tabletop-preview {
+  position: relative;
+}
+
+.tabletop-track {
+  position: relative;
+  width: 100%;
+  height: clamp(260px, 34vw, 455px);
+  overflow: hidden;
+  border: 1px solid #b1955f88;
+  border-radius: 8px 8px 0 0;
+  background: #102820;
+  pointer-events: none;
+}
+
+.tabletop-track--loading {
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 0;
+}
+
+.tabletop-scorecard {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 12px;
+  border: 1px solid #b1955f88;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: #0a2019;
+}
+
+.tabletop-scorecard__lane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px 11px;
+  box-shadow: inset 0 2px 0 var(--suit-accent);
+}
+
+.tabletop-scorecard__lane + .tabletop-scorecard__lane {
+  border-inline-start: 1px solid #b1955f55;
+}
+
+.tabletop-scorecard__lane--leader {
+  background: linear-gradient(180deg, #ffe29e3b, transparent 88%);
+}
+
+.tabletop-scorecard__lane .race-lane__name {
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  padding-block: 3px;
+}
+
+.tabletop-scorecard__lane .race-lane__symbol {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.tabletop-scorecard__lane .race-lane__pick {
+  position: static;
+  display: block;
+  margin: 0;
+}
+
+.tabletop-scorecard__distance {
+  color: var(--cream);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+.tabletop-scorecard__lane .race-lane__setback {
+  left: auto;
+  right: 5px;
+  transform: translateY(-50%);
+}
+
+.host-page--broadcast .tabletop-track {
+  height: clamp(260px, 50vh, 710px);
+}
+
+@media (max-width: 650px) {
+  .player-page:has(.tabletop-scorecard) .player-page__intro {
+    margin-bottom: 10px;
+  }
+
+  .player-page:has(.tabletop-scorecard) .player-page__intro .page-title {
+    margin: 0;
+    font-size: clamp(27px, 7vw, 40px);
+  }
+
+  .player-page:has(.tabletop-scorecard) .player-page__intro :is(.eyebrow, .page-intro),
+  .race-track:has(.tabletop-scorecard) .race-track__heading p {
+    display: none;
+  }
+
+  .player-page:has(.tabletop-scorecard) .player-race-note {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 0;
+    padding: 8px 12px;
+  }
+
+  .race-track:has(.tabletop-scorecard) .race-track__heading {
+    align-items: center;
+    padding-block: 8px 12px;
+  }
+
+  .race-track:has(.tabletop-scorecard) .race-track__draw:not(.draw-fan) img {
+    width: 36px;
+    height: 50px;
+  }
+
+  .race-track:has(.tabletop-scorecard) .race-track__course {
+    padding-block: 12px 8px;
+  }
+
+  .race-track:has(.tabletop-scorecard) .race-track__scale {
+    padding: 0 6px 8px;
+  }
+
+  .tabletop-track {
+    height: auto;
+    aspect-ratio: 1.1;
+  }
+
+  .tabletop-scorecard__lane {
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 4px 6px;
+  }
+
+  .tabletop-scorecard__lane .race-lane__name {
+    gap: 2px;
+    font-size: clamp(8px, 1.75vw, 11px);
+    letter-spacing: 0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .tabletop-scorecard__distance {
+    width: 100%;
+    font-size: 11px;
+  }
+}
