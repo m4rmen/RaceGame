@@ -199,12 +199,17 @@ function snapshot(game) {
     grid: game.grid,
     positions: game.positions,
     lastCard: game.lastCard,
+    raceWagers: game.raceWagers ?? null,
     recentDraws: game.recentDraws ?? (game.lastCard ? [game.lastCard] : []),
     roundHistory: game.roundHistory ?? [],
     ceremony: game.phase === "drinking" ? getDrinkingState(game) : null,
     postCeremony: game.phase === "postDrinking" ? getPostDrinkingState(game) : null,
     raceResult: game.gameWon ? getEndGameState(game) : null,
   };
+}
+
+function startingBoard(game) {
+  return { grid: game.grid, positions: game.positions, raceWagers: game.raceWagers };
 }
 
 function normalizeDistributions(game, player, requested) {
@@ -258,7 +263,7 @@ async function removeParticipant(roomId, targetId, requesterId, hostAction) {
       game.phase === "drinking"
         ? { name: "drinkingCeremony", data: getDrinkingState(game) }
         : previousPhase === "drinking" && game.phase === "racing"
-          ? { name: "startGame", data: { grid: game.grid, positions: game.positions } }
+          ? { name: "startGame", data: startingBoard(game) }
           : game.phase === "postDrinking"
             ? { name: "postDrinkingCeremony", data: getPostDrinkingState(game) }
             : previousPhase === "postDrinking" && game.phase === "complete"
@@ -399,7 +404,7 @@ io.on("connection", (socket) => {
       player.bet = bet;
       return { players: game.players };
     });
-    if (result) socket.to(roomId).emit("updatePlayers", result.players);
+    if (result) socket.to(roomId).emit("updatePlayers", result.players, playerId);
   });
 
   on(socket, "betsPlaced", async (roomId) => {
@@ -428,8 +433,7 @@ io.on("connection", (socket) => {
       return {
         phase: game.phase,
         ceremony: game.phase === "drinking" ? getDrinkingState(game) : null,
-        grid: game.grid,
-        positions: game.positions,
+        board: startingBoard(game),
       };
     });
     if (!result) {
@@ -437,10 +441,7 @@ io.on("connection", (socket) => {
       return;
     }
     if (result.phase === "racing") {
-      io.to(roomId).emit("startGame", {
-        grid: result.grid,
-        positions: result.positions,
-      });
+      io.to(roomId).emit("startGame", result.board);
     } else io.to(roomId).emit("drinkingCeremony", result.ceremony);
     callback({ success: true });
   });

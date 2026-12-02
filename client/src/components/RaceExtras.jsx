@@ -1,29 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { useLanguage, cardName } from "../LanguageContext";
+import { useLanguage } from "../LanguageContext";
 import { createPortal } from "react-dom";
 import "./RaceExtras.css";
-
-export function DrawFan({ cards }) {
-  const { t } = useLanguage();
-  return (
-    <div className="race-track__draw draw-fan">
-      <span>{t("Recent draws")}</span>
-      <div className="draw-fan__cards">
-        {cards
-          .slice()
-          .reverse()
-          .map((card, index) => (
-            <img
-              key={card}
-              src={`/Images/${card}.png`}
-              alt={cardName(card, t)}
-              style={{ "--fan-index": index }}
-            />
-          ))}
-      </div>
-    </div>
-  );
-}
 
 export function RaceCall({ leaders, nearFinish, winner, paused }) {
   const { t, language } = useLanguage();

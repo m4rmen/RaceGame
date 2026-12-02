@@ -32,9 +32,9 @@
     {
       "type": "pwa-node",
       "request": "launch",
-      "name": "Open three client tabs (3D preview)",
+      "name": "Open host and two player tabs",
       "program": "${workspaceFolder}/.vscode/open-client-tabs.cjs",
-      "args": ["--3d"],
+      "args": ["--race-tabs"],
       "console": "integratedTerminal"
     }
   ],
@@ -45,8 +45,8 @@
       "stopAll": true
     },
     {
-      "name": "Client and Server (3D preview, 3 tabs)",
-      "configurations": ["Server", "Client", "Open three client tabs (3D preview)"],
+      "name": "Client and Server (host + 2 players)",
+      "configurations": ["Server", "Client", "Open host and two player tabs"],
       "stopAll": true
     }
   ]

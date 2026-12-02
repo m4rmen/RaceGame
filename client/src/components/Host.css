@@ -5,6 +5,10 @@
 
 .host-layout__intro {
   grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 32%);
+  align-items: center;
+  gap: 14px 24px;
 }
 
 .host-layout__intro .page-title {
@@ -88,6 +92,11 @@
   from {
     opacity: 0;
     transform: scale(1.25) rotate(-8deg);
+  }
+}
+@media (max-width: 650px) {
+  .host-layout__intro {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (prefers-reduced-motion: reduce) {

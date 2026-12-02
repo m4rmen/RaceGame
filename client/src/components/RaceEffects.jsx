@@ -6,16 +6,6 @@ import "./RaceEffects.css";
 export const suitMarks = { clubs: "♣", diamonds: "♦", hearts: "♥", spades: "♠" };
 const confettiMarks = Object.values(suitMarks);
 
-export function HoofbeatTrail() {
-  return (
-    <span className="hoofbeat-trail" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-    </span>
-  );
-}
-
 export function StreakBanner({ suit }) {
   const { t } = useLanguage();
   return (

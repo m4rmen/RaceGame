@@ -457,3 +457,6 @@
 .host-page .distribution-complete {
   color: var(--cream);
 }
+.host-page__layout[hidden] {
+  display: none;
+}

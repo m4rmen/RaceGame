@@ -3,13 +3,12 @@ import { useLanguage, localizeError } from "../LanguageContext";
 import { useNavigate } from "react-router-dom";
 import { QRCodeCanvas } from "qrcode.react";
 import { useSocket } from "../SocketContext";
-import { useTrackPreview } from "../TrackPreview";
 import ClubHeader from "./ClubHeader";
+import ClubDisplay from "./ClubDisplay";
 import { PlayerBib, RaceToolbar } from "./RaceUi";
 import "./Host.css";
 
 export default function Host() {
-  const previewTrack = useTrackPreview();
   const { t } = useLanguage();
   const socket = useSocket();
   const navigate = useNavigate();
@@ -88,10 +87,7 @@ export default function Host() {
     };
   }, [socket, navigate, retry]);
   const inviteUrl = code
-    ? new URL(
-        `/waitingroom/${code}${previewTrack ? "?track=3d" : ""}`,
-        window.location.origin,
-      ).href
+    ? new URL(`/waitingroom/${code}`, window.location.origin).href
     : "";
   const copyInvite = async () => {
     try {
@@ -108,13 +104,20 @@ export default function Host() {
       <RaceToolbar phase={0} rounds={roundHistory} />
       <main className="staging-layout host-layout">
         <header className="host-layout__intro">
-          <span className="eyebrow">{t("The announcer’s box")}</span>
-          <h1 className="page-title">{t("Gather your field.")}</h1>
-          <p className="page-intro">
-            {t(
-              "Invite players to the race. Once everyone has joined, open the betting ring.",
-            )}
-          </p>
+          <div>
+            <span className="eyebrow">{t("The announcer’s box")}</span>
+            <h1 className="page-title">{t("Gather your field.")}</h1>
+            <p className="page-intro">
+              {t(
+                "Invite players to the race. Once everyone has joined, open the betting ring.",
+              )}
+            </p>
+          </div>
+          <ClubDisplay
+            variant="lobby"
+            playerCount={players.length}
+            fallback={<img src="/Images/tabletop/clubs.jpg" alt="" />}
+          />
         </header>
         <div className="staging-code club-panel">
           <span className="eyebrow">{t("Invite players")}</span>

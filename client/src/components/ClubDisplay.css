@@ -1,0 +1,54 @@
+.club-display {
+  position: relative;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.club-display--home {
+  position: absolute;
+  inset: 0;
+}
+
+.club-display--lobby {
+  min-height: 115px;
+  height: clamp(115px, 13vw, 158px);
+  border: 1px solid #b1955f55;
+  background: radial-gradient(ellipse at center, #b591532e, transparent 72%), #122d24;
+  border-radius: 6px;
+}
+
+.club-display__canvas,
+.club-display__fallback {
+  position: absolute;
+  inset: 0;
+}
+
+.club-display__canvas {
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.club-display__canvas.is-ready {
+  opacity: 1;
+}
+
+.club-display__fallback {
+  display: grid;
+  place-items: center;
+}
+
+.club-display--lobby .club-display__fallback img {
+  width: 46px;
+  border-radius: 4px;
+  box-shadow:
+    4px 5px 0 #d1ae70,
+    6px 10px 13px #06120e;
+  transform: rotate(-11deg);
+}
+
+@media (max-width: 650px) {
+  .club-display--lobby {
+    min-height: 96px;
+    height: 100px;
+  }
+}

@@ -34,6 +34,7 @@ export default function GameHost() {
   const [recentDraws, setRecentDraws] = useState([]);
   const [isReplay, setIsReplay] = useState(false);
   const [cardGrid, setCardGrid] = useState(initialGrid);
+  const [raceWagers, setRaceWagers] = useState(null);
   const [raceResult, setRaceResult] = useState(null);
   const [revealedWinner, setRevealedWinner] = useState(null);
   const [crampCard, setCrampCard] = useState(null);
@@ -106,6 +107,7 @@ export default function GameHost() {
         setLastCard(state.lastCard);
         setRecentDraws(state.recentDraws ?? (state.lastCard ? [state.lastCard] : []));
         setCardGrid(state.grid);
+        setRaceWagers(state.raceWagers ?? null);
         setCrampCard(null);
         setRaceResult(state.raceResult);
         setRoundHistory(state.roundHistory ?? []);
@@ -117,10 +119,11 @@ export default function GameHost() {
     };
     socket.on("connect", resume);
     if (socket.connected) resume();
-    const onStart = ({ grid }) => {
+    const onStart = ({ grid, raceWagers }) => {
       setIsGameStarted(true);
       setIsReplay(false);
       setCardGrid(grid);
+      setRaceWagers(raceWagers ?? null);
       setCeremony(null);
       setConfirmingDrink(false);
     };
@@ -150,6 +153,7 @@ export default function GameHost() {
       setIsReplay(true);
       setCrampCard(null);
       setCardGrid(grid);
+      setRaceWagers(null);
       setRaceResult(null);
       setRevealedWinner(null);
       setCeremony(null);
@@ -157,7 +161,8 @@ export default function GameHost() {
       setPostDrinkingDone(false);
       setReplayError("");
     };
-    socket.on("updatePlayers", setPlayers);
+    const onPlayers = (updated) => setPlayers(updated);
+    socket.on("updatePlayers", onPlayers);
     socket.on("startGame", onStart);
     socket.on("drinkingCeremony", onCeremony);
     socket.on("postDrinkingCeremony", onPostCeremony);
@@ -187,7 +192,7 @@ export default function GameHost() {
     return () => {
       socket.off("disconnect", onDisconnect);
       socket.off("connect", resume);
-      socket.off("updatePlayers", setPlayers);
+      socket.off("updatePlayers", onPlayers);
       socket.off("startGame", onStart);
       socket.off("drinkingCeremony", onCeremony);
       socket.off("postDrinkingCeremony", onPostCeremony);
@@ -421,8 +426,9 @@ export default function GameHost() {
             )}
           </div>
         </section>
-      ) : (
-        <div className="host-page__layout">
+      ) : null}
+      {(!raceResult || revealedWinner) && (!postCeremony || revealedWinner) && (
+        <div className="host-page__layout" hidden={Boolean(ceremony)}>
           <div className="host-page__rail">
             <div className="host-page__action club-panel">
               <div>
@@ -551,6 +557,8 @@ export default function GameHost() {
             {isReplay && <ReplayDeal />}
             <RaceTrack
               grid={cardGrid}
+              players={players}
+              raceWagers={raceWagers}
               lastCard={lastCard}
               recentDraws={recentDraws}
               hostView

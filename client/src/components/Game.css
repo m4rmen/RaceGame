@@ -23,11 +23,6 @@
   justify-content: center;
 }
 
-.betting-card img {
-  width: 80%;
-  height: 80%;
-}
-
 .betting-card span {
   font-size: 1.2em;
   margin: 10px 0;
@@ -123,18 +118,60 @@
   font-size: 10px;
   letter-spacing: 0.18em;
 }
-.betting-card img {
-  display: block;
+.betting-card__art {
+  --card-turn: -15deg;
+  --card-roll: -4deg;
+  position: relative;
   width: min(65%, 135px);
-  aspect-ratio: 2/3;
-  object-fit: cover;
+  aspect-ratio: 2 / 3;
   margin: 15px auto;
-  transform: rotate(-3deg);
-  box-shadow: 5px 7px 16px #0008;
-  border-radius: 5px;
+  transform: perspective(510px) rotateX(12deg) rotateY(var(--card-turn))
+    rotateZ(var(--card-roll));
+  transform-style: preserve-3d;
 }
-.betting-card:nth-child(even) img {
-  transform: rotate(3deg);
+.betting-card:nth-child(even) .betting-card__art {
+  --card-turn: 15deg;
+  --card-roll: 4deg;
+}
+.betting-card__art::before,
+.betting-card__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.betting-card__art::before {
+  background: linear-gradient(145deg, #ba995b, #675433);
+  transform: translate3d(2px, 4px, -7px);
+  box-shadow: 6px 10px 16px #03120eaa;
+}
+.betting-card__art::after {
+  background: linear-gradient(
+    128deg,
+    #fff7c651,
+    transparent 32%,
+    transparent 65%,
+    #b78e433b
+  );
+  transform: translateZ(1px);
+}
+.betting-card__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 5px;
+  background: #f1e5c9;
+}
+.betting-card__art.is-responding {
+  animation: wager-card-lift 380ms ease-out;
+}
+@keyframes wager-card-lift {
+  40% {
+    transform: perspective(510px) translateY(-5px) translateZ(16px) rotateX(4deg)
+      rotateY(calc(var(--card-turn) / 2)) rotateZ(calc(var(--card-roll) / 2));
+  }
 }
 .betting-card__bottom {
   border-top: 1px solid var(--line);
@@ -369,10 +406,8 @@
   .betting-card-container {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .betting-card img {
-    width: 65%;
-    max-height: 155px;
-    object-fit: contain;
+  .betting-card__art {
+    width: min(65%, 103px);
   }
   .betting-footer {
     position: sticky;
@@ -420,9 +455,6 @@
 }
 .player-page .betting-card {
   display: block;
-}
-.player-page .betting-card img {
-  height: auto;
 }
 .player-page .betting-card .betting-card__number {
   color: var(--gold-light);
@@ -548,6 +580,7 @@
 @media (prefers-reduced-motion: reduce) {
   .player-ceremony,
   .player-ceremony__spotlight,
+  .betting-card__art.is-responding,
   .betting-card.has-wager .betting-card__count {
     animation: none;
   }
@@ -560,4 +593,7 @@
   .betting-card .betting-chip {
     display: none;
   }
+}
+.player-tabletop {
+  margin-top: 20px;
 }

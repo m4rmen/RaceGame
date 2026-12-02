@@ -367,6 +367,7 @@ export const messages = {
     "Cada carta hace avanzar al caballo de su palo un largo.",
   ],
   "Last draw": ["Dernière carte", "Última carta"],
+  "Draw pile": ["Pioche", "Mazo"],
   START: ["DÉPART", "SALIDA"],
   "THE COURSE": ["LA PISTE", "LA PISTA"],
   FINISH: ["ARRIVÉE", "META"],
@@ -450,6 +451,14 @@ export const messages = {
   ],
   "sips wagered": ["gorgées misées", "sorbos apostados"],
   "sip wagered": ["gorgée misée", "sorbo apostado"],
+  "{count} sip bet on {suit}": [
+    "{count} gorgée misée sur {suit}",
+    "{count} sorbo apostado a {suit}",
+  ],
+  "{count} sips bet on {suit}": [
+    "{count} gorgées misées sur {suit}",
+    "{count} sorbos apostados a {suit}",
+  ],
   "{ready} of {total} ready": [
     "{ready} sur {total} prêts",
     "{ready} de {total} listos",

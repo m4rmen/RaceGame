@@ -44,6 +44,9 @@ class Game {
     game.sockets = Object.fromEntries(
       game.players.map((player) => [player.socketId, player]),
     );
+    if (["racing", "finished", "postDrinking", "complete"].includes(game.phase)) {
+      game.raceWagers ??= game.wagerTotals();
+    }
     return game;
   }
 
@@ -72,6 +75,7 @@ class Game {
   winner = null;
   lastCard = null;
   recentDraws = [];
+  raceWagers = null;
   finishFrames = [];
   nextBib = 1;
   roundHistory = [];
@@ -113,13 +117,30 @@ class Game {
     this.drinkIndex = 0;
   }
 
+  wagerTotals() {
+    return Object.fromEntries(
+      this.suits.map((suit) => [
+        suit,
+        this.players.reduce((total, player) => {
+          const amount = player.bet?.[suit];
+          return total + (Number.isSafeInteger(amount) && amount > 0 ? amount : 0);
+        }, 0),
+      ]),
+    );
+  }
+
+  startRace() {
+    this.raceWagers = this.wagerTotals();
+    this.phase = "racing";
+  }
+
   confirmDrink(playerId) {
     if (this.phase !== "drinking" || this.drinkQueue[this.drinkIndex] !== playerId) {
       return false;
     }
     this.drinkIndex += 1;
     if (this.drinkIndex >= this.drinkQueue.length) {
-      this.phase = "racing";
+      this.startRace();
     }
     return true;
   }
@@ -294,7 +315,7 @@ class Game {
         this.drinkQueue.splice(queueIndex, 1);
         if (queueIndex < this.drinkIndex) this.drinkIndex -= 1;
         if (this.phase === "drinking" && this.drinkIndex >= this.drinkQueue.length) {
-          this.phase = "racing";
+          this.startRace();
         }
       }
       const postQueueIndex = this.postDrinkQueue.indexOf(socketId);

@@ -2,8 +2,8 @@ const http = require("http");
 const { spawn } = require("child_process");
 
 const clientUrl = "http://localhost:3000";
-const tabPaths = process.argv.includes("--3d")
-  ? ["/host?track=3d", "/join?track=3d", "/join?track=3d"]
+const tabPaths = process.argv.includes("--race-tabs")
+  ? ["/host", "/join", "/join"]
   : ["", "", ""];
 const deadline = Date.now() + 60_000;
 

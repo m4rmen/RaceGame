@@ -52,11 +52,22 @@ test("a host and player can resume a shared room after reconnecting", async () =
     );
     host.emit("startBettingPhase", roomId);
     await new Promise((resolve) => player.once("bettingPhase", resolve));
-    player.emit(
-      "playerBetChange",
-      { clubs: 2, spades: 0, hearts: 0, diamonds: 0 },
-      roomId,
-    );
+    for (const clubs of [3, 2]) {
+      const update = new Promise((resolve) =>
+        host.once("updatePlayers", (players, changed) => resolve({ players, changed })),
+      );
+      player.emit(
+        "playerBetChange",
+        { clubs, spades: 0, hearts: 0, diamonds: 0 },
+        roomId,
+      );
+      const { players, changed } = await update;
+      assert.equal(changed, playerId);
+      assert.equal(
+        players.find((entry) => entry.socketId === playerId).bet.clubs,
+        clubs,
+      );
+    }
     const betConfirmed = new Promise((resolve) =>
       host.on("updatePlayers", (players) => {
         if (players.find((entry) => entry.socketId === playerId)?.betConfirmed)
@@ -91,14 +102,27 @@ test("a host and player can resume a shared room after reconnecting", async () =
     assert.equal(playerState.state.players[0].socketId, playerId);
     assert.equal(playerState.state.players[0].bet.clubs, 2);
     assert.equal(playerState.state.players[0].betConfirmed, true);
+    const start = new Promise((resolve) => resumedPlayer.once("startGame", resolve));
     assert.deepEqual(
       await resumedHost.timeout(2000).emitWithAck("confirmDrink", roomId, playerId),
       { success: true },
     );
+    assert.deepEqual((await start).raceWagers, {
+      clubs: 2,
+      spades: 0,
+      hearts: 0,
+      diamonds: 0,
+    });
     const raceState = await resumedPlayer
       .timeout(2000)
       .emitWithAck("resumeRoom", roomId);
     assert.equal(raceState.state.phase, "racing");
+    assert.deepEqual(raceState.state.raceWagers, {
+      clubs: 2,
+      spades: 0,
+      hearts: 0,
+      diamonds: 0,
+    });
 
     await gameStore.update(roomId, (game) => {
       game.crampCards[6] = "clubs_3";
@@ -191,6 +215,7 @@ test("a host and player can resume a shared room after reconnecting", async () =
     });
     const replay = await resumedPlayer.timeout(2000).emitWithAck("resumeRoom", roomId);
     assert.equal(replay.state.phase, "betting");
+    assert.equal(replay.state.raceWagers, null);
     assert.deepEqual(replay.state.recentDraws, []);
     assert.equal(replay.state.players[0].bet.clubs, 0);
     assert.deepEqual(

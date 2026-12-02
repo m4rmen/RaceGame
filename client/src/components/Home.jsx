@@ -3,6 +3,7 @@ import { LanguageSelect, useLanguage } from "../LanguageContext";
 import { useNavigate } from "react-router-dom";
 import { useSocket } from "../SocketContext";
 import ClubHeader from "./ClubHeader";
+import ClubDisplay from "./ClubDisplay";
 
 export default function Home() {
   const { t } = useLanguage();
@@ -48,13 +49,20 @@ export default function Home() {
             </button>
           </div>
         </div>
-        <div className="home-hero__art" aria-hidden="true">
-          <span className="home-hero__ring">THE ACE RACE · THE ACE RACE ·</span>
-          <span className="home-hero__horse">♞</span>
-          <div className="home-hero__cards">
-            <img src="/Images/spades_ace.png" alt="" />
-            <img src="/Images/hearts_ace.png" alt="" />
-          </div>
+        <div className="home-hero__art">
+          <ClubDisplay
+            variant="home"
+            fallback={
+              <>
+                <span className="home-hero__ring">THE ACE RACE · THE ACE RACE ·</span>
+                <span className="home-hero__horse">♞</span>
+                <div className="home-hero__cards">
+                  <img src="/Images/tabletop/spades.jpg" alt="" />
+                  <img src="/Images/tabletop/hearts.jpg" alt="" />
+                </div>
+              </>
+            }
+          />
         </div>
       </main>
       <div className="home-footer">

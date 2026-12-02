@@ -23,6 +23,8 @@ test("the host ceremony confirms players in order before racing", () => {
   const game = new Game("test-room", "host");
   game.addPlayer("Ada", "ada");
   game.addPlayer("Bea", "bea");
+  game.players[0].bet.clubs = 1;
+  game.players[1].bet.clubs = 3;
   game.startDrinkingCeremony();
 
   assert.equal(game.phase, "drinking");
@@ -33,6 +35,9 @@ test("the host ceremony confirms players in order before racing", () => {
   assert.equal(game.phase, "drinking");
   assert.equal(game.confirmDrink("bea"), true);
   assert.equal(game.phase, "racing");
+  game.removePlayer("bea");
+  const reconnected = Game.fromJSON(JSON.parse(JSON.stringify(game)));
+  assert.equal(reconnected.raceWagers.clubs, 4);
 });
 
 test("a player leaving during the ceremony does not stall the queue", () => {

@@ -28,6 +28,7 @@ export default function Game() {
   const [betConfirmed, setBetConfirmed] = useState(false);
   const [isGameStarted, setIsGameStarted] = useState(false);
   const [cardGrid, setCardGrid] = useState([]);
+  const [raceWagers, setRaceWagers] = useState(null);
   const [lastCard, setLastCard] = useState(null);
   const [recentDraws, setRecentDraws] = useState([]);
   const [raceResult, setRaceResult] = useState(null);
@@ -48,10 +49,13 @@ export default function Game() {
 
   useEffect(() => {
     if (!socket) return;
-    const onPlayers = (nextPlayers) => {
+    const onPlayers = (nextPlayers, changedBettor) => {
       setPlayers(nextPlayers);
-      setCurrentPlayer(
-        nextPlayers.find((player) => player.socketId === playerId) || null,
+      const next = nextPlayers.find((player) => player.socketId === playerId) ?? null;
+      setCurrentPlayer((previous) =>
+        changedBettor && changedBettor !== playerId && previous && next
+          ? { ...next, bet: previous.bet }
+          : next,
       );
     };
     const applySnapshot = (state) => {
@@ -66,6 +70,7 @@ export default function Game() {
         ["racing", "finished", "postDrinking", "complete"].includes(state.phase),
       );
       setCardGrid(state.grid);
+      setRaceWagers(state.raceWagers ?? null);
       setCrampCard(null);
       setLastCard(state.lastCard);
       setRecentDraws(state.recentDraws ?? []);
@@ -97,10 +102,11 @@ export default function Game() {
     };
     socket.on("connect", resume);
     if (socket.connected) resume();
-    const onStart = ({ grid }) => {
+    const onStart = ({ grid, raceWagers }) => {
       setIsGameStarted(true);
       setIsReplay(false);
       setCardGrid(grid);
+      setRaceWagers(raceWagers ?? null);
       setCeremony(null);
       setPostCeremony(null);
       setPostDrinkingDone(false);
@@ -118,6 +124,7 @@ export default function Game() {
       setBetConfirmed(false);
       setIsGameStarted(false);
       setCardGrid(grid);
+      setRaceWagers(null);
       setLastCard(null);
       setRecentDraws([]);
       setPayoutFlight(null);
@@ -478,19 +485,6 @@ export default function Game() {
                 : t("Loading…")}
             </strong>
           </div>
-          <RaceTrack
-            grid={cardGrid}
-            lastCard={lastCard}
-            recentDraws={recentDraws}
-            started={isGameStarted}
-            picks={suits
-              .filter(({ name }) => currentPlayer?.bet[name] > 0)
-              .map(({ name }) => name)}
-            winner={revealedWinner}
-            crampCard={crampCard}
-            onCrampCardEnd={finishCrampCardReveal}
-            onWinnerRevealEnd={finishWinnerReveal}
-          />
         </>
       ) : (
         <div className="player-page__betting replay-stage">
@@ -502,6 +496,7 @@ export default function Game() {
           <div className="betting-card-container">
             {suits.map(({ name, symbol }, index) => {
               const wager = currentPlayer?.bet[name] || 0;
+              const chipLanded = chipLaunch?.suit === name;
               return (
                 <div
                   className={`betting-card betting-card--${name}${wager ? " has-wager" : ""}`}
@@ -511,10 +506,15 @@ export default function Game() {
                     {t("NO.") + " "}
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <img
-                    src={`/Images/${name}_ace.png`}
-                    alt={t("Ace of {suit}", { suit: t(name) })}
-                  />
+                  <div
+                    className={`betting-card__art${chipLanded ? " is-responding" : ""}`}
+                    key={chipLanded ? `art-${chipLaunch.sequence}` : "art"}
+                  >
+                    <img
+                      src={`/Images/${name}_ace.png`}
+                      alt={t("Ace of {suit}", { suit: t(name) })}
+                    />
+                  </div>
                   <div className="betting-card__bottom">
                     <span>
                       <i>{symbol}</i>
@@ -547,7 +547,7 @@ export default function Game() {
                       aria-hidden="true"
                     />
                   )}
-                  {chipLaunch?.suit === name && (
+                  {chipLanded && (
                     <span
                       className="betting-chip"
                       key={chipLaunch.sequence}
@@ -597,6 +597,30 @@ export default function Game() {
               <span aria-hidden="true">→</span>
             </button>
           </div>
+        </div>
+      )}
+      {!showResults && (!postCeremony || revealedWinner) && (
+        <div
+          className={!isGameStarted ? "player-tabletop" : undefined}
+          hidden={Boolean(ceremony)}
+        >
+          <RaceTrack
+            grid={cardGrid}
+            players={players.map((player) =>
+              player.socketId === playerId && currentPlayer ? currentPlayer : player,
+            )}
+            raceWagers={raceWagers}
+            lastCard={lastCard}
+            recentDraws={recentDraws}
+            started={isGameStarted}
+            picks={suits
+              .filter(({ name }) => currentPlayer?.bet[name] > 0)
+              .map(({ name }) => name)}
+            winner={revealedWinner}
+            crampCard={crampCard}
+            onCrampCardEnd={finishCrampCardReveal}
+            onWinnerRevealEnd={finishWinnerReveal}
+          />
         </div>
       )}
     </div>

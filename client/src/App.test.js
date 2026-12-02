@@ -13,7 +13,17 @@ jest.mock("./SocketContext", () => ({
   useSocket: jest.fn(),
 }));
 
-test("the client can change languages across screens and keeps the choice on reload", () => {
+jest.mock("./components/TabletopScene", () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
+jest.mock("./components/ClubScene", () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
+test("the client can change languages across screens and keeps the choice on reload", async () => {
   sessionStorage.clear();
   localStorage.removeItem("aceRaceLanguage");
   window.history.replaceState(null, "", "/");
@@ -21,6 +31,7 @@ test("the client can change languages across screens and keeps the choice on rel
 
   try {
     const { unmount } = render(<App />);
+    await act(async () => {});
     fireEvent.click(screen.getByRole("button", { name: "How to play" }));
     const rules = within(screen.getByRole("dialog"));
     fireEvent.change(rules.getByRole("combobox", { name: "Language" }), {
@@ -83,7 +94,7 @@ test.each(["", "?track=3d"])(
       const code = socket.emit.mock.calls[0][1];
       expect(screen.getByRole("link", { name: "Open invite link" })).toHaveAttribute(
         "href",
-        `${window.location.origin}/waitingroom/${code}${track}`,
+        `${window.location.origin}/waitingroom/${code}`,
       );
     } finally {
       canvas.mockRestore();
@@ -120,7 +131,7 @@ test("a new player can open a room invite and join with only their name", async 
   expect(window.location.pathname).toBe("/waitingroom/3975");
 });
 
-test("the player sees their chips, backed lane, and ceremony cue", () => {
+test("the player sees the same tabletop from betting to racing, plus their chips and ceremony cue", async () => {
   jest.useFakeTimers();
   try {
     window.history.replaceState(null, "", "/game/3975");
@@ -133,6 +144,10 @@ test("the player sees their chips, backed lane, and ceremony cue", () => {
       off: jest.fn(),
     });
     render(<App />);
+    const track = screen.getByRole("region", { name: "Live race positions" });
+    expect(within(track).getByRole("img", { name: "Draw pile" })).toBeInTheDocument();
+    expect(track.querySelectorAll(".tabletop-track__cramp-slot")).toHaveLength(7);
+    await act(async () => {});
     const ada = { socketId: "ada", username: "Ada", bet: {}, total: 3, sources: [] };
     const bea = { ...ada, socketId: "bea", username: "Bea" };
     act(() => listeners.get("updatePlayers")([ada, bea]));
@@ -141,9 +156,22 @@ test("the player sees their chips, backed lane, and ceremony cue", () => {
       document.querySelector(".betting-card--clubs .betting-chip"),
     ).toBeInTheDocument();
     expect(
+      document.querySelector(".betting-card--clubs .betting-card__art"),
+    ).toHaveClass("is-responding");
+    expect(
       document.querySelector(".betting-card--clubs .betting-chip-stack"),
     ).toBeInTheDocument();
     expect(screen.getByText("sip wagered", { exact: false })).toBeInTheDocument();
+    const lane = within(track).getByRole("button", { name: "View Ace of clubs" });
+    expect(lane).toHaveAccessibleDescription("0/7 1 sip bet on clubs");
+    act(() =>
+      listeners.get("updatePlayers")([ada, { ...bea, bet: { clubs: 3 } }], "bea"),
+    );
+    expect(lane).toHaveAccessibleDescription("0/7 4 sips bet on clubs");
+    fireEvent.click(screen.getByRole("button", { name: "Decrease clubs bet" }));
+    expect(lane).toHaveAccessibleDescription("0/7 3 sips bet on clubs");
+    fireEvent.click(screen.getByRole("button", { name: "Increase clubs bet" }));
+    expect(lane).toHaveAccessibleDescription("0/7 4 sips bet on clubs");
     expect(screen.getByRole("button", { name: "Lock in bets" })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Lock in bets" }));
     expect(screen.getByText("Locked in")).toBeInTheDocument();
@@ -154,10 +182,15 @@ test("the player sees their chips, backed lane, and ceremony cue", () => {
     expect(document.querySelector(".turn-spotlight")).not.toBeInTheDocument();
     act(() => listeners.get("drinkingCeremony")({ players, currentIndex: 1 }));
     expect(document.querySelector(".turn-spotlight")).toBeInTheDocument();
-    act(() => listeners.get("startGame")({ grid: [] }));
-    expect(screen.getByText("Your pick").closest(".race-lane")).toHaveClass(
+    act(() => listeners.get("startGame")({ grid: [], raceWagers: { clubs: 4 } }));
+    expect(screen.getByRole("region", { name: "Live race positions" })).toBe(track);
+    expect(screen.getByText("Your pick").closest(".tabletop-lane")).toHaveClass(
       "race-lane--clubs",
     );
+    act(() => listeners.get("updatePlayers")([{ ...ada, bet: { clubs: 1 } }]));
+    expect(lane).toHaveAccessibleDescription("0/7 4 sips bet on clubs");
+    act(() => listeners.get("newGame")({ players: [ada], grid: [] }));
+    expect(lane).toHaveAccessibleDescription("0/7 0 sips bet on clubs");
 
     act(() => listeners.get("postDrinkingCeremony")({ players, currentIndex: 1 }));
     const tally = document.querySelector(
@@ -191,7 +224,7 @@ test("the host gets live race calls, a close finish, and a fresh deck on replay"
     fireEvent.click(screen.getByRole("button", { name: "Show paddock" }));
     expect(paddock).not.toHaveAttribute("hidden");
     act(() => listeners.get("startGame")({ grid }));
-    expect(document.querySelectorAll(".starting-gate")).toHaveLength(4);
+    expect(document.querySelectorAll(".tabletop-track .tabletop-lane")).toHaveLength(4);
 
     const nearFinish = [...grid];
     nearFinish[1] = ["clubs_ace", "diamonds_ace"];
@@ -201,11 +234,14 @@ test("the host gets live race calls, a close finish, and a fresh deck on replay"
       listeners.get("updateGrid")(nearFinish);
     });
     expect(screen.getByText(/one length from the finish/)).toBeInTheDocument();
-    expect(document.querySelectorAll(".draw-fan img")).toHaveLength(3);
+    expect(
+      screen.getByRole("img", {
+        name: "Recent draws. 2 of clubs. 4 of clubs. 3 of clubs",
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText("clubs on a tear!")).toBeInTheDocument();
     expect(screen.getByText("Final furlong")).toBeInTheDocument();
-    expect(document.querySelectorAll(".race-lane--leader")).toHaveLength(2);
-    expect(document.querySelector(".hoofbeat-trail")).toBeInTheDocument();
+    expect(document.querySelectorAll(".tabletop-lane--leader")).toHaveLength(2);
 
     const finished = [...nearFinish];
     finished[0] = ["clubs_ace"];
@@ -231,7 +267,6 @@ test("the host gets live race calls, a close finish, and a fresh deck on replay"
       });
     });
     expect(screen.getByText("Photo finish")).toBeInTheDocument();
-    expect(document.querySelector(".finish-ribbon")).toBeInTheDocument();
     expect(document.querySelectorAll(".winner-confetti i")).toHaveLength(16);
     act(() => jest.advanceTimersByTime(4100));
     expect(screen.getByText("Official race result")).toBeInTheDocument();
@@ -403,8 +438,10 @@ test.each(["game", "gamehost"])(
       const grid = Array.from({ length: 8 }, () => []);
       grid[7] = ["clubs_ace", "", "", "", "back_of_card"];
       act(() => listeners.get("startGame")({ grid }));
-      const runner = document.querySelector(".race-lane--clubs .race-lane__runner");
-      expect(runner).toHaveStyle({ left: "0%" });
+      const distance = document.querySelector(
+        ".race-lane--clubs .tabletop-lane__distance",
+      );
+      expect(distance).toHaveTextContent("0/7");
       if (route === "gamehost") {
         const draw = screen.getByRole("button", { name: /flip next card/i });
         fireEvent.click(draw);
@@ -437,7 +474,7 @@ test.each(["game", "gamehost"])(
       expect(Number(destination.style.getPropertyValue("--flight-scale"))).toBeCloseTo(
         1 / 6,
       );
-      expect(runner).toHaveStyle({ left: `${(1 / 7) * 100}%` });
+      expect(distance).toHaveTextContent("1/7");
       if (route === "gamehost") {
         expect(screen.getByRole("button", { name: /flip next card/i })).toBeDisabled();
       }
@@ -446,7 +483,7 @@ test.each(["game", "gamehost"])(
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
       expect(crampSlot).not.toHaveClass("is-flying");
       expect(screen.getByLabelText("clubs back one length")).toHaveTextContent("−1");
-      expect(runner).toHaveStyle({ left: "0%" });
+      expect(distance).toHaveTextContent("0/7");
 
       act(() => jest.advanceTimersByTime(950));
       expect(screen.queryByLabelText("clubs back one length")).not.toBeInTheDocument();
@@ -489,7 +526,9 @@ test.each(["game", "gamehost"])(
 
       expect(track).toBeInTheDocument();
       expect(screen.getByText("Ace of hearts")).toBeInTheDocument();
-      expect(screen.getByAltText("king of hearts")).toBeInTheDocument();
+      expect(
+        screen.getByRole("img", { name: "Last draw. king of hearts" }),
+      ).toBeInTheDocument();
       expect(screen.queryByText("Official race result")).not.toBeInTheDocument();
       expect(screen.queryByRole("heading", { name: "Ada" })).not.toBeInTheDocument();
 
